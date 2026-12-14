@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Preview shown in Nothing's Glyph Toys list: three bars (music / status) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path android:fillColor="#FFFFFF" android:pathData="M24,40h12v32h-12z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M42,24h12v48h-12z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M60,48h12v24h-12z" />
+</vector>

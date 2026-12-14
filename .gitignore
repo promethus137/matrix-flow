@@ -1,0 +1,19 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+# Release signing key and passwords: never commit (audit H2)
+/keystore.properties
+*.jks
+*.keystore
+.kotlin/
+# Nothing's Glyph Matrix SDK: download it yourself (see app/libs/README.md)
+/app/libs/*.aar
+# Third-party Glyph Museum design used as a local test sample only
+/app/src/test/resources/spider_man_4a_glyph_museum.json

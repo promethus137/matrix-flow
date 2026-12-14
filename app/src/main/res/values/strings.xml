@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Matrix Flow</string>
+    <string name="toy_animations_name">Matrix Flow · Animations</string>
+    <string name="toy_animations_summary">Plays the animation you picked in Matrix Flow.</string>
+    <string name="toy_ultimate_name">Matrix Flow</string>
+    <string name="toy_ultimate_summary">Calls, notifications, timer, charging, music and the time: switches by itself.</string>
+</resources>

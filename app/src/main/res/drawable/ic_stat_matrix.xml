@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icon: a ring of LEDs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10.10,4.00a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM15.76,6.34a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM18.10,12.00a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM15.76,17.66a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM10.10,20.00a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM4.44,17.66a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM2.10,12.00a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM4.44,6.34a1.9,1.9 0 1,0 3.8,0a1.9,1.9 0 1,0 -3.8,0zM9.40,12.00a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0z" />
+</vector>
