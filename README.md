@@ -347,3 +347,8 @@ app/src/main/java/com/matrixstudio/
 ├─ data/      AnimationStore + .json codec, saved choices, diagnostics log
 └─ ui/        home screen, import screen, on-screen matrix preview, theme
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE). This covers Matrix Flow's own code only: Nothing's Glyph Matrix SDK
+(not included, see `app/libs/README.md`) and Glyph Museum designs belong to their owners.
