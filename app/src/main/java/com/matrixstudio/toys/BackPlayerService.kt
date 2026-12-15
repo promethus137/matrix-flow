@@ -17,6 +17,7 @@ import com.matrixstudio.glyph.DeviceProfile
 import com.matrixstudio.glyph.GlyphBridge
 import com.matrixstudio.glyph.MatrixHandOff
 import com.matrixstudio.ui.MainActivity
+import com.matrixstudio.widget.MatrixWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.Job
@@ -55,13 +56,17 @@ class BackPlayerService : Service() {
         /** What is playing on the back right now (null = nothing). */
         val playing: StateFlow<Playing?> = _playing
 
+        fun startIntent(context: Context, animationId: String, minutes: Int): Intent =
+            Intent(context, BackPlayerService::class.java).putExtra(EXTRA_ID, animationId).putExtra(EXTRA_MINUTES, minutes)
+
+        fun stopIntent(context: Context): Intent = Intent(context, BackPlayerService::class.java).setAction(ACTION_STOP)
+
         fun start(context: Context, animationId: String, minutes: Int) {
-            val i = Intent(context, BackPlayerService::class.java).putExtra(EXTRA_ID, animationId).putExtra(EXTRA_MINUTES, minutes)
-            context.startForegroundService(i)
+            context.startForegroundService(startIntent(context, animationId, minutes))
         }
 
         fun stop(context: Context) {
-            context.startService(Intent(context, BackPlayerService::class.java).setAction(ACTION_STOP))
+            context.startService(stopIntent(context))
         }
     }
 
@@ -98,6 +103,8 @@ class BackPlayerService : Service() {
         val endsAt = if (minutes > 0) System.currentTimeMillis() + minutes * 60_000L else 0L
         startForeground(NOTIFICATION_ID, notification(anim.name, endsAt), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         _playing.value = Playing(anim.id, anim.name, endsAt)
+        AppPrefs.setWidgetAnimation(this, anim.id)
+        MatrixWidget.refresh(this)
         // Always-on is off while something plays on the back (unless you had already turned it off).
         if (AppPrefs.aodOn(this)) AppPrefs.setAodOn(this, false, byBackPlayer = true)
         DiagLog.add(this, "[BackPlayer] playing '${anim.name}'" + if (minutes > 0) " for $minutes min" else " until stopped")
@@ -141,6 +148,7 @@ class BackPlayerService : Service() {
         if (bridge.isReady) bridge.closeApp()
         if (AppPrefs.aodOffByBackPlayer(this)) AppPrefs.setAodOn(this, true)
         MatrixHandOff.released()
+        MatrixWidget.refresh(this)
     }
 
     override fun onDestroy() {

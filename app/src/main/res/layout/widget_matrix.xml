@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget: preview of the animation, what the back is doing, and quick controls. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <ImageView
+        android:id="@+id/widget_preview"
+        android:layout_width="84dp"
+        android:layout_height="84dp"
+        android:contentDescription="Animation preview"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.15"
+            android:text="MATRIX FLOW"
+            android:textColor="#FFD71921"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/widget_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#FFFFFFFF"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/widget_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="#FF8A8A8A"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_prev"
+                style="@style/WidgetButton"
+                android:contentDescription="Previous animation"
+                android:text="◀" />
+
+            <TextView
+                android:id="@+id/widget_play"
+                style="@style/WidgetButton"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/widget_button_red"
+                android:contentDescription="Play on the back"
+                android:text="▶" />
+
+            <TextView
+                android:id="@+id/widget_next"
+                style="@style/WidgetButton"
+                android:layout_marginStart="6dp"
+                android:contentDescription="Next animation"
+                android:text="▶▶" />
+
+            <!-- Spacer (a plain View is not allowed in home-screen widgets) -->
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/widget_aod"
+                style="@style/WidgetButton"
+                android:fontFamily="monospace"
+                android:text="AOD"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

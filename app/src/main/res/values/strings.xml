@@ -4,4 +4,5 @@
     <string name="toy_animations_summary">Plays the animation you picked in Matrix Flow.</string>
     <string name="toy_ultimate_name">Matrix Flow</string>
     <string name="toy_ultimate_summary">Calls, notifications, timer, charging, music and the time: switches by itself.</string>
+    <string name="widget_description">What the back of your phone is showing, with play, stop, next and an always-on switch.</string>
 </resources>

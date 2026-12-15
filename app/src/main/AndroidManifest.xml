@@ -90,6 +90,19 @@
             </intent-filter>
         </service>
 
+        <!-- Home-screen widget -->
+        <receiver
+            android:name=".widget.MatrixWidget"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/matrix_widget_info" />
+        </receiver>
+
         <!-- "Play on the back": shows a chosen animation on the matrix any time, until stopped -->
         <service
             android:name=".toys.BackPlayerService"

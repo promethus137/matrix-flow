@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.matrixstudio.core.EditorDoc
 import com.matrixstudio.core.StoredAnimation
 import com.matrixstudio.core.TextAnimation
+import com.matrixstudio.core.TextMode
 import com.matrixstudio.data.AnimationStore
 import com.matrixstudio.data.AppPrefs
 import com.matrixstudio.data.DiagLog
@@ -108,15 +109,18 @@ private fun Tip(text: String) {
     }
 }
 
-/** Type words, get a scrolling animation. */
+/** Type words: scrolling, still, or one word at a time. */
 @Composable
 fun TextMakerScreen(state: AppState, onClose: () -> Unit) {
     val context = LocalContext.current
     var text by remember { mutableStateOf("HELLO") }
     var stepMs by remember { mutableIntStateOf(110) }
     var brightness by remember { mutableIntStateOf(255) }
-    val frames = remember(text, brightness) { TextAnimation.frames(text, state.shape, brightness) }
-    val delays = remember(frames.size, stepMs) { IntArray(frames.size) { stepMs } }
+    var mode by remember { mutableStateOf(TextMode.SCROLL) }
+    var holdMs by remember { mutableIntStateOf(900) }
+    val built = remember(text, brightness, mode, stepMs, holdMs) { TextAnimation.build(text, mode, state.shape, brightness, stepMs, holdMs) }
+    val frames = built.first
+    val delays = built.second
 
     BackHandler { onClose() }
 
@@ -166,8 +170,27 @@ fun TextMakerScreen(state: AppState, onClose: () -> Unit) {
             color = Palette.Muted,
             modifier = Modifier.padding(top = 6.dp),
         )
-        Text("SPEED  ${stepMs} ms per step", style = MaterialTheme.typography.labelSmall, color = Palette.Muted, modifier = Modifier.padding(top = 16.dp))
-        AppSlider((300 - stepMs).toFloat(), 0f..260f) { stepMs = 300 - it.toInt() }
+        Text("SHOW", style = MaterialTheme.typography.labelSmall, color = Palette.Muted, modifier = Modifier.padding(top = 16.dp, bottom = 6.dp))
+        AppChips(TextMode.entries, mode, { it.label }) { mode = it }
+        Text(
+            when (mode) {
+                TextMode.SCROLL -> "The text slides across the matrix."
+                TextMode.STILL -> "Stays still in the middle. Longer text wraps onto two rows, then shows page by page."
+                TextMode.WORDS -> "One word at a time in the middle. Long words scroll through."
+            },
+            style = MaterialTheme.typography.bodySmall, color = Palette.Muted, modifier = Modifier.padding(top = 6.dp),
+        )
+        if (mode != TextMode.STILL) {
+            Text("SCROLL SPEED  ${stepMs} ms per step", style = MaterialTheme.typography.labelSmall, color = Palette.Muted, modifier = Modifier.padding(top = 16.dp))
+            AppSlider((300 - stepMs).toFloat(), 0f..260f) { stepMs = 300 - it.toInt() }
+        }
+        if (mode != TextMode.SCROLL) {
+            Text(
+                (if (mode == TextMode.WORDS) "EACH WORD" else "EACH PAGE") + "  %.1f s".format(holdMs / 1000f),
+                style = MaterialTheme.typography.labelSmall, color = Palette.Muted, modifier = Modifier.padding(top = 16.dp),
+            )
+            AppSlider(holdMs.toFloat(), 300f..3000f) { holdMs = (it / 100).toInt() * 100 }
+        }
         Text("BRIGHTNESS  ${brightness * 100 / 255}%", style = MaterialTheme.typography.labelSmall, color = Palette.Muted)
         AppSlider(brightness.toFloat(), 40f..255f) { brightness = it.toInt() }
         Spacer(Modifier.height(24.dp))

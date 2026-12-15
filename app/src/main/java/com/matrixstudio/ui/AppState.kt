@@ -267,6 +267,7 @@ class AppState(private val context: Context) {
 
     /** After an import / save / delete, or when diagnostics are switched (test patterns). */
     fun libraryChanged() {
+        com.matrixstudio.widget.MatrixWidget.refresh(context)
         libraryVersion++
         activeId = AppPrefs.activeAnimationId(context) ?: activeId
         idleMode = AppPrefs.idleMode(context)

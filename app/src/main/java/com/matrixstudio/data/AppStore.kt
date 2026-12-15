@@ -1,5 +1,6 @@
 package com.matrixstudio.data
 
+import com.matrixstudio.widget.MatrixWidget
 import android.content.Context
 import android.util.Log
 import com.matrixstudio.core.LookSlot
@@ -35,6 +36,7 @@ object AppPrefs {
     fun setIdleMode(context: Context, mode: IdleMode) {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
             .putString(KEY_IDLE_MODE, mode.name).apply()
+        MatrixWidget.refresh(context)
     }
 
     /**
@@ -80,6 +82,7 @@ object AppPrefs {
     fun setAodOn(context: Context, on: Boolean, byBackPlayer: Boolean = false) {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_AOD_ON, on).putBoolean(KEY_AOD_OFF_BY_BACK, !on && byBackPlayer).apply()
+        MatrixWidget.refresh(context)
     }
 
     fun aodOffByBackPlayer(context: Context): Boolean =
@@ -121,6 +124,7 @@ object AppPrefs {
                 chargingOn = o.optBoolean("chargingOn", d.chargingOn),
                 chargingMode = enumOr(o.optString("chargingMode"), d.chargingMode),
                 musicOn = o.optBoolean("musicOn", d.musicOn),
+                musicAppsOnly = o.optBoolean("musicAppsOnly", d.musicAppsOnly),
                 lowBatteryOn = o.optBoolean("lowBatteryOn", d.lowBatteryOn),
                 lowBatteryPercent = o.optInt("lowBatteryPercent", d.lowBatteryPercent),
                 dndOn = o.optBoolean("dndOn", d.dndOn),
@@ -147,7 +151,7 @@ object AppPrefs {
             .put("callStyle", s.callStyle.name).put("notificationStyle", s.notificationStyle.name)
             .put("chargingStyle", s.chargingStyle.name).put("lowBatteryStyle", s.lowBatteryStyle.name).put("dndStyle", s.dndStyle.name)
             .put("chargingOn", s.chargingOn).put("chargingMode", s.chargingMode.name)
-            .put("musicOn", s.musicOn).put("lowBatteryOn", s.lowBatteryOn).put("lowBatteryPercent", s.lowBatteryPercent)
+            .put("musicOn", s.musicOn).put("musicAppsOnly", s.musicAppsOnly).put("lowBatteryOn", s.lowBatteryOn).put("lowBatteryPercent", s.lowBatteryPercent)
             .put("dndOn", s.dndOn).put("clockStyle", s.clockStyle.name).put("brightness", s.brightness)
             .put("nightOn", s.nightOn).put("nightStart", s.nightStart).put("nightEnd", s.nightEnd)
             .put("nightMode", s.nightMode.name).put("nightAllowCalls", s.nightAllowCalls)
@@ -188,6 +192,29 @@ object AppPrefs {
     fun setFavorite(context: Context, id: String, favorite: Boolean) {
         val next = favorites(context).toMutableSet().apply { if (favorite) add(id) else remove(id) }
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putStringSet(KEY_FAVORITES, next).apply()
+        MatrixWidget.refresh(context)
+    }
+
+    // ------------------------------------------------------------------ home-screen widget
+
+    private const val KEY_WIDGET_ANIM = "widget_animation"
+    private const val KEY_FLOW_SCENE = "flow_scene"
+
+    /** The animation the widget's ▶ plays (stepped with ◀ / ▶▶). */
+    fun widgetAnimation(context: Context): String? =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY_WIDGET_ANIM, null)
+
+    fun setWidgetAnimation(context: Context, id: String) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY_WIDGET_ANIM, id).apply()
+    }
+
+    /** What Matrix Flow is showing right now ("Music", "Charging" …), for the widget. */
+    fun flowScene(context: Context): String? =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY_FLOW_SCENE, null)
+
+    fun setFlowScene(context: Context, label: String?) {
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY_FLOW_SCENE, label).apply()
+        MatrixWidget.refresh(context)
     }
 
     private const val KEY_BOUND_TOY = "bound_toy"
@@ -231,6 +258,8 @@ object AppPrefs {
 enum class IdleMode(val label: String) {
     CLOCK("Clock"),
     ANIMATION("My animation"),
+    /** The back stays dark at normal times; calls, notifications, music… still show. */
+    NOTHING("Nothing"),
 }
 
 /**

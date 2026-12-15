@@ -75,13 +75,51 @@ object NotificationHub {
 
     private fun component(context: Context) = ComponentName(context, MatrixNotificationListener::class.java)
 
+    /** Apps that are music players even if they don't say so to Android. */
+    private val MUSIC_APPS = setOf(
+        "com.spotify.music", "com.google.android.apps.youtube.music", "com.apple.android.music",
+        "com.jio.media.jiobeats", "com.bsbportal.music", "com.gaana", "com.amazon.mp3",
+        "com.soundcloud.android", "deezer.android.app", "com.aspiro.tidal", "com.maxmpz.audioplayer",
+        "com.sec.android.app.music", "com.google.android.music", "com.miui.player", "in.krosbits.musicolet",
+        "com.musicplayer.blackplayerfree", "com.kodarkooperativet.blackplayerex", "com.shaiban.audioplayer.mplayer",
+        "com.awedea.nyx", "com.hiresmusic", "com.qobuz.music", "com.pandora.android", "com.anghami",
+        "com.hungama.myplay.activity", "com.resso.android", "com.tidal.android",
+    )
+
+    /**
+     * Is the sound playing right now from a music app? true / false, or null when we can't tell
+     * (no notification access, or no media session). Video apps (Instagram, YouTube, browsers…) are false.
+     */
+    fun musicAppPlaying(context: Context): Boolean? {
+        if (!hasAccess(context)) return null
+        return try {
+            val msm = context.getSystemService(MediaSessionManager::class.java) ?: return null
+            val sessions = msm.getActiveSessions(component(context))
+            val playing = sessions.filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            if (playing.isEmpty()) return null
+            playing.any { isMusicApp(context, it.packageName) }
+        } catch (t: Throwable) {
+            null
+        }
+    }
+
+    private val musicAppCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    fun isMusicApp(context: Context, pkg: String): Boolean = musicAppCache.getOrPut(pkg) {
+        pkg in MUSIC_APPS || runCatching {
+            context.packageManager.getApplicationInfo(pkg, 0).category == android.content.pm.ApplicationInfo.CATEGORY_AUDIO
+        }.getOrDefault(false)
+    }
+
     /** What's playing right now (needs notification access), or null. */
     fun nowPlaying(context: Context): MediaInfo? {
         if (!hasAccess(context)) return null
         return try {
             val msm = context.getSystemService(MediaSessionManager::class.java) ?: return null
             val sessions = msm.getActiveSessions(component(context))
-            val session = sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: sessions.firstOrNull()
+            // Prefer a music app's session (a video playing elsewhere shouldn't hide the song).
+            val live = sessions.filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            val session = live.firstOrNull { isMusicApp(context, it.packageName) } ?: live.firstOrNull() ?: sessions.firstOrNull()
             val md = session?.metadata ?: return null
             val title = md.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
             val artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST)

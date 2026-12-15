@@ -53,6 +53,8 @@ data class UltimateSettings(
     val chargingOn: Boolean = true,
     val chargingMode: ChargingMode = ChargingMode.ON_PLUG,
     val musicOn: Boolean = true,
+    /** Only music apps count as music (videos in Instagram, YouTube, browsers… don't). */
+    val musicAppsOnly: Boolean = true,
     val lowBatteryOn: Boolean = true,
     val lowBatteryPercent: Int = 15,
     val dndOn: Boolean = false,
@@ -94,6 +96,8 @@ data class AodInputs(
     val pluggedAtMs: Long = 0,
     val batteryPercent: Int = 100,
     val musicActive: Boolean = false,
+    /** Is the sound from a music app? null = can't tell (then any sound counts). */
+    val musicFromMusicApp: Boolean? = null,
     val dnd: Boolean = false,
     /** When the current call was answered (epoch ms), 0 if not in a call / unknown. */
     val callStartMs: Long = 0,
@@ -177,7 +181,7 @@ object UltimateEngine {
             if (s.chargingMode == ChargingMode.WHILE_CHARGING || justPlugged) return Scene.Charging(i.batteryPercent)
         }
 
-        if (s.musicOn && i.musicActive) return Scene.Music
+        if (s.musicOn && i.musicActive && !(s.musicAppsOnly && i.musicFromMusicApp == false)) return Scene.Music
         if (s.lowBatteryOn && !i.charging && i.batteryPercent <= s.lowBatteryPercent) return Scene.LowBattery(i.batteryPercent)
         if (s.dndOn && i.dnd) return Scene.Dnd
         return Scene.Normal

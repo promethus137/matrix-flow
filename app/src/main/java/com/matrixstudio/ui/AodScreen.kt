@@ -98,7 +98,7 @@ fun AppState.demoFrame(module: AodModule, tick: Int): IntArray {
         }
         AodModule.LOW_BATTERY -> SceneRenderer.lowBattery(s.lowBatteryPercent.coerceAtMost(12), tick, shape, s.lowBatteryStyle)
         AodModule.DND -> SceneRenderer.dnd(tick, shape, s.dndStyle, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
-        AodModule.NORMAL -> SceneRenderer.clock(s.clockStyle, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), cal.get(Calendar.SECOND), shape)
+        AodModule.NORMAL -> if (idleMode == IdleMode.NOTHING) shape.blank() else SceneRenderer.clock(s.clockStyle, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), cal.get(Calendar.SECOND), shape)
     }
 }
 
@@ -229,6 +229,11 @@ fun AodScreen(state: AppState, actions: AppActions) {
             ModuleCard(5, "Music", "Follows whatever your phone is playing.", s.musicOn,
                 { on -> state.updateUltimate { it.copy(musicOn = on) } }, { t -> state.demoFrame(AodModule.MUSIC, t) }, custom, state, AodModule.MUSIC) {
                 LookChooser(state, AodModule.MUSIC, VisualizerStyle.entries, state.visualizerStyle, { it.label }, { state.setStyle(it) }) { lookFor = it }
+                SettingToggle(
+                    "Only music apps",
+                    "Spotify, YouTube Music, JioSaavn… Sound from videos (Instagram, YouTube, browsers) doesn't count. Needs notification access.",
+                    s.musicAppsOnly,
+                ) { on -> state.updateUltimate { it.copy(musicAppsOnly = on) } }
                 Spacer(Modifier.height(4.dp))
                 if (custom != null) {
                     // A Library animation needs no permission.
@@ -277,7 +282,7 @@ fun AodScreen(state: AppState, actions: AppActions) {
         item {
             val anim = state.activeAnimation
             ModuleCard(8, "Normal times", "What shows when nothing else is happening.", null, null,
-                if (state.idleMode == IdleMode.CLOCK) ({ t -> state.demoFrame(AodModule.NORMAL, t) }) else null,
+                if (state.idleMode != IdleMode.ANIMATION) ({ t -> state.demoFrame(AodModule.NORMAL, t) }) else null,
                 if (state.idleMode == IdleMode.ANIMATION) anim else null, state, AodModule.NORMAL) {
                 AppChips(IdleMode.entries, state.idleMode, { if (it == IdleMode.ANIMATION) anim.name else it.label }) { state.setIdle(it) }
                 if (state.idleMode == IdleMode.CLOCK) {
@@ -285,7 +290,11 @@ fun AodScreen(state: AppState, actions: AppActions) {
                     AppChips(ClockStyle.entries, s.clockStyle, { it.label }) { c -> state.updateUltimate { it.copy(clockStyle = c) } }
                 } else {
                     Spacer(Modifier.height(6.dp))
-                    Text("Tap any animation in Library to show it here.", style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
+                    Text(
+                        if (state.idleMode == IdleMode.NOTHING) "The back stays dark until a call, notification, timer, charging or music comes in."
+                        else "Tap any animation in Library to show it here.",
+                        style = MaterialTheme.typography.bodySmall, color = Palette.Muted,
+                    )
                 }
             }
         }

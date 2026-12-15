@@ -133,8 +133,105 @@ class UndoStack(private val limit: Int = 40) {
     fun pop(): EditorDoc? = past.removeLastOrNull()
 }
 
-/** Scrolling text → animation frames (3×5 font, vertically centred). */
+/** How the text maker shows text. */
+enum class TextMode(val label: String) {
+    SCROLL("Scrolling"),
+    STILL("As it is"),
+    WORDS("Word by word"),
+}
+
+/** Text → animation frames (3×5 font). */
 object TextAnimation {
+    /** One LED row of text fits 11 LEDs (x 1..11) on the round matrix. */
+    private const val ROW = 11
+
+    /**
+     * Frames and per-frame delays for [mode]. [stepMs] is the scroll step; still text and words are
+     * held for [holdMs] each.
+     */
+    fun build(text: String, mode: TextMode, shape: MatrixShape, brightness: Int, stepMs: Int, holdMs: Int): Pair<List<IntArray>, IntArray> =
+        when (mode) {
+            TextMode.SCROLL -> frames(text, shape, brightness).let { it to IntArray(it.size) { stepMs } }
+            TextMode.STILL -> stillPages(text, shape, brightness).let { it to IntArray(it.size) { holdMs } }
+            TextMode.WORDS -> words(text, shape, brightness, stepMs, holdMs)
+        }
+
+    private fun width(s: String) = Glyphs.textSprite(s).maxOf { it.length }
+
+    /** Text wrapped into rows of ≤ 11 LEDs (whole words where they fit, long words split). */
+    fun rows(text: String): List<String> {
+        val out = ArrayList<String>()
+        var cur = ""
+        for (word in text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }) {
+            val joined = if (cur.isEmpty()) word else "$cur $word"
+            when {
+                width(joined) <= ROW -> cur = joined
+                width(word) <= ROW -> { if (cur.isNotEmpty()) out += cur; cur = word }
+                else -> {
+                    if (cur.isNotEmpty()) out += cur
+                    var piece = ""
+                    for (ch in word) {
+                        if (piece.isNotEmpty() && width(piece + ch) > ROW) { out += piece; piece = "" }
+                        piece += ch
+                    }
+                    cur = piece
+                }
+            }
+        }
+        if (cur.isNotEmpty()) out += cur
+        return out.ifEmpty { listOf("") }
+    }
+
+    /** Still text: one row in the middle, or two rows; longer text becomes several pages. */
+    fun stillPages(text: String, shape: MatrixShape, brightness: Int): List<IntArray> {
+        val rows = rows(text)
+        if (rows.size == 1) {
+            val p = Pixels(shape)
+            centred(p, rows[0], (shape.size - 5) / 2, brightness)
+            return listOf(p.applyMask())
+        }
+        return rows.chunked(2).map { pair ->
+            val p = Pixels(shape)
+            centred(p, pair[0], 1, brightness)
+            pair.getOrNull(1)?.let { centred(p, it, 7, brightness) }
+            p.applyMask()
+        }
+    }
+
+    /** Each word in turn, held in the middle; a word wider than the matrix scrolls through. */
+    fun words(text: String, shape: MatrixShape, brightness: Int, stepMs: Int, holdMs: Int): Pair<List<IntArray>, IntArray> {
+        val frames = ArrayList<IntArray>()
+        val delays = ArrayList<Int>()
+        for (word in text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.ifEmpty { listOf(" ") }) {
+            val sprite = Glyphs.textSprite(word)
+            val w = sprite.maxOf { it.length }
+            if (w <= shape.size) {
+                val p = Pixels(shape)
+                p.sprite(sprite, (shape.size - w) / 2, (shape.size - 5) / 2, brightness)
+                frames += p.applyMask(); delays += holdMs
+            } else {
+                // Starts on screen, scrolls just far enough to show the end, pauses at both ends.
+                val travel = w - ROW
+                for (step in 0..travel) {
+                    val p = Pixels(shape)
+                    p.sprite(sprite, 1 - step, (shape.size - 5) / 2, brightness)
+                    frames += p.applyMask()
+                    delays += if (step == 0 || step == travel) holdMs / 2 else stepMs
+                }
+            }
+            // A short blank between words, so repeated words still read as separate.
+            frames += Pixels(shape).applyMask(); delays += (holdMs / 6).coerceAtLeast(60)
+        }
+        return frames to delays.toIntArray()
+    }
+
+    private fun centred(p: Pixels, text: String, y: Int, brightness: Int) {
+        if (text.isEmpty()) return
+        val sprite = Glyphs.textSprite(text)
+        p.sprite(sprite, (p.size - sprite.maxOf { it.length }) / 2, y, brightness)
+    }
+
+    /** Scrolling text (vertically centred), one frame per LED step. */
     fun frames(text: String, shape: MatrixShape, brightness: Int = 255): List<IntArray> {
         val sprite = Glyphs.textSprite(text.ifBlank { " " })
         val width = sprite.maxOf { it.length }

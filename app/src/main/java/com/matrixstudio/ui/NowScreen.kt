@@ -89,6 +89,8 @@ fun NowScreen(state: AppState, actions: AppActions) {
                     ) {
                         if (ultimate && state.idleMode == IdleMode.CLOCK) {
                             ClockPreview(state)
+                        } else if (ultimate && state.idleMode == IdleMode.NOTHING) {
+                            MatrixDots(state.shape.blank(), state.shape, Modifier.fillMaxWidth())
                         } else {
                             AnimatedMatrix(active, state.shape, Modifier.fillMaxWidth())
                         }
@@ -98,6 +100,7 @@ fun NowScreen(state: AppState, actions: AppActions) {
                 Text(
                     when {
                         ultimate && state.idleMode == IdleMode.CLOCK -> "Clock"
+                        ultimate && state.idleMode == IdleMode.NOTHING -> "Dark"
                         else -> active.name
                     },
                     style = MaterialTheme.typography.headlineSmall,

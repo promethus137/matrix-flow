@@ -9,6 +9,36 @@ A clean Glyph Matrix app for the **Nothing Phone (4a) Pro** (13×13 matrix, alwa
 - **Round B (this build):** Matrix Flow modules engine.
 - **Round C (next):** Create tab (pixel editor, scrolling text).
 
+## Text maker modes, and music from music apps only
+
+**Normal times: Nothing.** Besides Clock and My animation, Matrix Flow's normal times can be
+**Nothing**: the back stays dark until a call, notification, timer, charging, music, low battery or
+DND scene comes in (Now tab and AOD › Normal times).
+
+**Create › Text** has a **Show** choice: **Scrolling** (as before), **As it is** (still and centred;
+longer text wraps onto two rows, then shows page by page) and **Word by word** (one word at a time in
+the middle; long words scroll through). Still pages and words have their own "each page / each word"
+time slider.
+
+**Music only from music apps** (Music card, on by default): Android reports any playing sound as
+"music", so videos in Instagram, YouTube or a browser used to switch Matrix Flow to the Music scene
+(and Lyrics showed the reel's sound title). Now only music apps count: a known list (Spotify,
+YouTube Music, JioSaavn, Wynk, Gaana …) plus any app Android marks as an audio app. Without
+notification access the app can't tell, and any sound counts.
+
+## Home-screen widget
+
+Long-press the home screen › Widgets › **Matrix Flow** (4×2, resizable). It shows:
+
+- a preview of the chosen animation (or the one playing on the back);
+- what the back is doing: **Playing on the back** (until when), **Always-on** with Matrix Flow's
+  current scene (Music, Charging, Notification …) or your animation / the clock, or **off**;
+- **◀ ▶ ▶▶**: step through your favorites (the whole Library if you have fewer than two) and play the
+  chosen one on the back; while something plays, ◀ / ▶▶ switch what's playing and ■ stops it;
+- **AOD ON / OFF**: the always-on switch (turning it on stops whatever plays on the back).
+
+Tap anywhere else to open the app. The widget redraws whenever any of this changes (`widget/MatrixWidget`).
+
 ## 0.7.0: full LED brightness
 
 **Full LED brightness.** The Glyph service takes 0–4095 per LED (the SDK's own image converter

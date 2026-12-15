@@ -67,6 +67,8 @@ class UltimateAodToy : GlyphToyService("UltimateAOD") {
     private var pluggedAtMs = 0L
     private var dnd = false
     private var media: MediaInfo? = null
+    private var musicFromApp: Boolean? = null
+    private var musicCheckedAt = 0L
     private var slowAt = 0L
 
     override fun onMatrixReady() {
@@ -99,6 +101,16 @@ class UltimateAodToy : GlyphToyService("UltimateAOD") {
                     if (!style.usesAudio) media = NotificationHub.nowPlaying(this@UltimateAodToy)
                 }
 
+                // Which app the sound comes from: checked as soon as sound starts, then once a second.
+                val soundOn = audio.isMusicActive
+                if (!soundOn) {
+                    musicFromApp = null
+                    musicCheckedAt = 0L
+                } else if (musicCheckedAt == 0L || now - musicCheckedAt >= 1000) {
+                    musicFromApp = NotificationHub.musicAppPlaying(this@UltimateAodToy)
+                    musicCheckedAt = now
+                }
+
                 val cal = Calendar.getInstance()
                 val (timerEnd, timerTotal) = AppPrefs.timer(this@UltimateAodToy)
                 val inputs = AodInputs(
@@ -115,16 +127,22 @@ class UltimateAodToy : GlyphToyService("UltimateAOD") {
                     charging = charging,
                     pluggedAtMs = pluggedAtMs,
                     batteryPercent = batteryPercent,
-                    musicActive = audio.isMusicActive,
+                    musicActive = soundOn,
+                    musicFromMusicApp = musicFromApp,
                     dnd = dnd,
                     callStartMs = callStartMs,
                     systemTimerRunning = NotificationHub.systemTimerRunning,
                 )
                 val scene = UltimateEngine.resolve(inputs, settings)
-                val label = if (scene == Scene.Normal && idleMode == IdleMode.ANIMATION) "Normal (my animation)" else scene.label
+                val label = when {
+                    scene == Scene.Normal && idleMode == IdleMode.ANIMATION -> "Normal (my animation)"
+                    scene == Scene.Normal && idleMode == IdleMode.NOTHING -> "Normal (dark)"
+                    else -> scene.label
+                }
                 if (label != lastLabel) {
                     log("→ $label")
                     lastLabel = label
+                    AppPrefs.setFlowScene(this@UltimateAodToy, label) // shown on the home-screen widget
                 }
                 if (scene != Scene.Music && audioTap.isRunning) audioTap.stop()
 
@@ -195,7 +213,10 @@ class UltimateAodToy : GlyphToyService("UltimateAOD") {
                         }
                     }
                     Scene.Normal -> {
-                        if (idleMode == IdleMode.ANIMATION) {
+                        if (idleMode == IdleMode.NOTHING) {
+                            wait = 1000
+                            shape.blank() // dark until something happens
+                        } else if (idleMode == IdleMode.ANIMATION) {
                             val anim = AnimationStore.byId(this@UltimateAodToy, AppPrefs.activeAnimationId(this@UltimateAodToy))
                             if (anim.id != idleAnimId) {
                                 idleAnimId = anim.id
