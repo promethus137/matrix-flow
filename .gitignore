@@ -17,3 +17,5 @@
 /app/libs/*.aar
 # Third-party Glyph Museum design used as a local test sample only
 /app/src/test/resources/spider_man_4a_glyph_museum.json
+# Built APKs for sharing
+/release/
