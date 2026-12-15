@@ -51,7 +51,7 @@ data class UltimateSettings(
     val timerOn: Boolean = true,
     val timerStyle: TimerStyle = TimerStyle.SYSTEM,
     val chargingOn: Boolean = true,
-    val chargingMode: ChargingMode = ChargingMode.ON_PLUG,
+    val chargingMode: ChargingMode = ChargingMode.WHILE_CHARGING,
     val musicOn: Boolean = true,
     /** Only music apps count as music (videos in Instagram, YouTube, browsers… don't). */
     val musicAppsOnly: Boolean = true,

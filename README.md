@@ -9,6 +9,15 @@ A clean Glyph Matrix app for the **Nothing Phone (4a) Pro** (13×13 matrix, alwa
 - **Round B (this build):** Matrix Flow modules engine.
 - **Round C (next):** Create tab (pixel editor, scrolling text).
 
+## 0.8.1: charging scene fix
+
+The charging scene now follows the charger cable (AC, USB or wireless) instead of "battery is
+filling", so it stays on when charging pauses (full, or 80% battery protection). **While charging**
+is the default (saved settings were reset to it once; "10 s after plugging in" is still on the
+Charging card), and if Matrix Flow starts while the phone is already plugged in it shows the
+charging scene straight away. Nothing's own Flip to Glyph charging meter may cover it; turn that off
+in Glyph settings if you prefer Matrix Flow's look.
+
 ## Text maker modes, and music from music apps only
 
 **Normal times: Nothing.** Besides Clock and My animation, Matrix Flow's normal times can be

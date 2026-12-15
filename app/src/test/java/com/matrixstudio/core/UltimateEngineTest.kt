@@ -71,15 +71,19 @@ class UltimateEngineTest {
     @Test
     fun chargingOnPlugShowsOnlyBriefly() {
         val plugged = quiet().copy(charging = true, batteryPercent = 40)
-        assertTrue(UltimateEngine.resolve(plugged.copy(pluggedAtMs = now - 3_000), s) is Scene.Charging)
-        assertEquals(Scene.Normal, UltimateEngine.resolve(plugged.copy(pluggedAtMs = now - 30_000), s))
+        val onPlug = s.copy(chargingMode = ChargingMode.ON_PLUG)
+        assertTrue(UltimateEngine.resolve(plugged.copy(pluggedAtMs = now - 3_000), onPlug) is Scene.Charging)
+        assertEquals(Scene.Normal, UltimateEngine.resolve(plugged.copy(pluggedAtMs = now - 30_000), onPlug))
+        // The default is now "While charging": shown the whole time the cable is in.
+        assertTrue(UltimateEngine.resolve(plugged.copy(pluggedAtMs = now - 30_000), s) is Scene.Charging)
         assertTrue(UltimateEngine.resolve(plugged, s.copy(chargingMode = ChargingMode.WHILE_CHARGING)) is Scene.Charging)
     }
 
     @Test
     fun lowBatteryNotShownWhileCharging() {
         val low = quiet().copy(batteryPercent = 8, charging = true, pluggedAtMs = now - 60_000)
-        assertEquals(Scene.Normal, UltimateEngine.resolve(low, s))
+        assertEquals(Scene.Normal, UltimateEngine.resolve(low, s.copy(chargingMode = ChargingMode.ON_PLUG)))
+        assertEquals(Scene.Charging(8), UltimateEngine.resolve(low, s)) // charging, not "low battery"
     }
 
     @Test

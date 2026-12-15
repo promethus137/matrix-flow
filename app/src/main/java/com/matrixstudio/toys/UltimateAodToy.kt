@@ -91,8 +91,10 @@ class UltimateAodToy : GlyphToyService("UltimateAOD") {
                     idleMode = AppPrefs.idleMode(this@UltimateAodToy)
                     style = AppPrefs.visualizerStyle(this@UltimateAodToy)
                     batteryPercent = readBatteryPercent() ?: batteryPercent // M4: keep last good value
-                    val nowCharging = battery.isCharging
-                    if (nowCharging && !charging && !firstBatteryRead) pluggedAtMs = now // just plugged in
+                    // Cable in = charging, even when the battery is paused (full, or 80% protection).
+                    val nowCharging = isPluggedIn() ?: battery.isCharging
+                    // Just plugged in, or Matrix Flow just started while plugged in: show the charging scene now.
+                    if (nowCharging && (!charging || firstBatteryRead)) pluggedAtMs = now
                     charging = nowCharging
                     firstBatteryRead = false
                     dnd = notifications.currentInterruptionFilter.let {
@@ -246,6 +248,13 @@ class UltimateAodToy : GlyphToyService("UltimateAOD") {
      * become 0 % and show "Low battery" forever. Fall back to the sticky battery broadcast,
      * and return null (keep the last value) if neither gives a real percentage.
      */
+    /** Is a charger connected (AC, USB or wireless)? null if Android doesn't say. */
+    private fun isPluggedIn(): Boolean? {
+        val sticky = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
+        val plugged = sticky.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)
+        return if (plugged < 0) null else plugged != 0
+    }
+
     private fun readBatteryPercent(): Int? {
         val direct = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
         if (direct in 0..100) return direct

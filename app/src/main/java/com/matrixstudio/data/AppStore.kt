@@ -122,7 +122,8 @@ object AppPrefs {
                 lowBatteryStyle = enumOr(o.optString("lowBatteryStyle"), d.lowBatteryStyle),
                 dndStyle = enumOr(o.optString("dndStyle"), d.dndStyle),
                 chargingOn = o.optBoolean("chargingOn", d.chargingOn),
-                chargingMode = enumOr(o.optString("chargingMode"), d.chargingMode),
+                // "chargingMode2": 0.8.1 made "While charging" the default, so the old saved default is reset once.
+                chargingMode = enumOr(o.optString("chargingMode2"), d.chargingMode),
                 musicOn = o.optBoolean("musicOn", d.musicOn),
                 musicAppsOnly = o.optBoolean("musicAppsOnly", d.musicAppsOnly),
                 lowBatteryOn = o.optBoolean("lowBatteryOn", d.lowBatteryOn),
@@ -150,7 +151,7 @@ object AppPrefs {
             .put("timerOn", s.timerOn).put("timerStyle2", s.timerStyle.name)
             .put("callStyle", s.callStyle.name).put("notificationStyle", s.notificationStyle.name)
             .put("chargingStyle", s.chargingStyle.name).put("lowBatteryStyle", s.lowBatteryStyle.name).put("dndStyle", s.dndStyle.name)
-            .put("chargingOn", s.chargingOn).put("chargingMode", s.chargingMode.name)
+            .put("chargingOn", s.chargingOn).put("chargingMode2", s.chargingMode.name)
             .put("musicOn", s.musicOn).put("musicAppsOnly", s.musicAppsOnly).put("lowBatteryOn", s.lowBatteryOn).put("lowBatteryPercent", s.lowBatteryPercent)
             .put("dndOn", s.dndOn).put("clockStyle", s.clockStyle.name).put("brightness", s.brightness)
             .put("nightOn", s.nightOn).put("nightStart", s.nightStart).put("nightEnd", s.nightEnd)
