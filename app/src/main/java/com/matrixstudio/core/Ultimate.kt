@@ -176,6 +176,9 @@ object UltimateEngine {
             if (-left < TIMER_DONE_SHOW_MS) return Scene.TimerDone
         }
 
+        // Do Not Disturb means "keep it quiet": it outranks charging, music and low battery.
+        if (s.dndOn && i.dnd) return Scene.Dnd
+
         if (s.chargingOn && i.charging) {
             val justPlugged = i.pluggedAtMs > 0 && i.nowMs - i.pluggedAtMs in 0 until ON_PLUG_SHOW_MS
             if (s.chargingMode == ChargingMode.WHILE_CHARGING || justPlugged) return Scene.Charging(i.batteryPercent)
@@ -183,7 +186,6 @@ object UltimateEngine {
 
         if (s.musicOn && i.musicActive && !(s.musicAppsOnly && i.musicFromMusicApp == false)) return Scene.Music
         if (s.lowBatteryOn && !i.charging && i.batteryPercent <= s.lowBatteryPercent) return Scene.LowBattery(i.batteryPercent)
-        if (s.dndOn && i.dnd) return Scene.Dnd
         return Scene.Normal
     }
 

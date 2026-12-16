@@ -34,6 +34,7 @@ class UltimateEngineTest {
         i = i.copy(notification = null)
         assertTrue(UltimateEngine.resolve(i, s) is Scene.Timer)
         i = i.copy(timerEndMs = 0)
+        assertEquals(Scene.Dnd, UltimateEngine.resolve(i, s.copy(dndOn = true))) // DND outranks charging/music
         assertTrue(UltimateEngine.resolve(i, s) is Scene.Charging)
         i = i.copy(charging = false)
         assertEquals(Scene.Music, UltimateEngine.resolve(i, s))
@@ -42,6 +43,16 @@ class UltimateEngineTest {
         i = i.copy(batteryPercent = 80)
         assertEquals(Scene.Normal, UltimateEngine.resolve(i, s)) // DND is off by default
         assertEquals(Scene.Dnd, UltimateEngine.resolve(i, s.copy(dndOn = true)))
+    }
+
+    @Test
+    fun dndBeatsChargingMusicAndLowBatteryButNotCallsOrTimers() {
+        val dnd = s.copy(dndOn = true)
+        val busy = quiet().copy(dnd = true, charging = true, pluggedAtMs = now - 1000, musicActive = true, musicFromMusicApp = true)
+        assertEquals(Scene.Dnd, UltimateEngine.resolve(busy, dnd))
+        assertEquals(Scene.Dnd, UltimateEngine.resolve(quiet().copy(dnd = true, batteryPercent = 5), dnd))
+        assertTrue(UltimateEngine.resolve(busy.copy(ringing = true), dnd) is Scene.Call)
+        assertTrue(UltimateEngine.resolve(busy.copy(timerEndMs = now + 60_000, timerTotalMs = 60_000), dnd) is Scene.Timer)
     }
 
     @Test

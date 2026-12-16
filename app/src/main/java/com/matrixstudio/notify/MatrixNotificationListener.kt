@@ -88,16 +88,19 @@ object NotificationHub {
 
     /**
      * Is the sound playing right now from a music app? true / false, or null when we can't tell
-     * (no notification access, or no media session). Video apps (Instagram, YouTube, browsers…) are false.
+     * (no notification access). Sound with no playing music-app session — games, video apps
+     * (Instagram, YouTube, browsers…), ringtones — is false.
      */
     fun musicAppPlaying(context: Context): Boolean? {
         if (!hasAccess(context)) return null
         return try {
             val msm = context.getSystemService(MediaSessionManager::class.java) ?: return null
             val sessions = msm.getActiveSessions(component(context))
-            val playing = sessions.filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-            if (playing.isEmpty()) return null
-            playing.any { isMusicApp(context, it.packageName) }
+            sessions.any {
+                val state = it.playbackState?.state
+                (state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING) &&
+                    isMusicApp(context, it.packageName)
+            }
         } catch (t: Throwable) {
             null
         }

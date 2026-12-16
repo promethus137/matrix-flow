@@ -9,6 +9,14 @@ A clean Glyph Matrix app for the **Nothing Phone (4a) Pro** (13×13 matrix, alwa
 - **Round B (this build):** Matrix Flow modules engine.
 - **Round C (next):** Create tab (pixel editor, scrolling text).
 
+## 0.8.2: Do Not Disturb and game sounds
+
+- **Do Not Disturb** now outranks charging, music and low battery, so your DND look shows even on
+  the charger. Calls, notifications that get through DND and timers still come first; the AOD tab
+  lists the modules in the new order.
+- **Only music apps** now ignores any sound without a playing music-app session (games, videos,
+  ringtones), so game sounds no longer start the music scene.
+
 ## 0.8.1: charging scene fix
 
 The charging scene now follows the charger cable (AC, USB or wireless) instead of "battery is

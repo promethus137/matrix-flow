@@ -213,9 +213,17 @@ fun AodScreen(state: AppState, actions: AppActions) {
             }
         }
 
-        // 4 ---------------------------------------------------------------- charging
+        // 4 ---------------------------------------------------------------- DND
         item {
-            ModuleCard(4, "Charging", "Shows your battery level while charging.", s.chargingOn,
+            ModuleCard(4, "Do Not Disturb", "What the back shows while Do Not Disturb is on.", s.dndOn,
+                { on -> state.updateUltimate { it.copy(dndOn = on) } }, { t -> state.demoFrame(AodModule.DND, t) }, state.lookFor(AodModule.DND), state, AodModule.DND) {
+                LookChooser(state, AodModule.DND, DndStyle.entries, s.dndStyle, { it.label }, { st -> state.updateUltimate { it.copy(dndStyle = st) } }) { lookFor = it }
+            }
+        }
+
+        // 5 ---------------------------------------------------------------- charging
+        item {
+            ModuleCard(5, "Charging", "Shows your battery level while charging.", s.chargingOn,
                 { on -> state.updateUltimate { it.copy(chargingOn = on) } }, { t -> state.demoFrame(AodModule.CHARGING, t) }, state.lookFor(AodModule.CHARGING), state, AodModule.CHARGING) {
                 LookChooser(state, AodModule.CHARGING, ChargingStyle.entries, s.chargingStyle, { it.label }, { st -> state.updateUltimate { it.copy(chargingStyle = st) } }) { lookFor = it }
                 Label("WHEN")
@@ -223,10 +231,10 @@ fun AodScreen(state: AppState, actions: AppActions) {
             }
         }
 
-        // 5 ---------------------------------------------------------------- music
+        // 6 ---------------------------------------------------------------- music
         item {
             val custom = state.lookFor(AodModule.MUSIC)
-            ModuleCard(5, "Music", "Follows whatever your phone is playing.", s.musicOn,
+            ModuleCard(6, "Music", "Follows whatever your phone is playing.", s.musicOn,
                 { on -> state.updateUltimate { it.copy(musicOn = on) } }, { t -> state.demoFrame(AodModule.MUSIC, t) }, custom, state, AodModule.MUSIC) {
                 LookChooser(state, AodModule.MUSIC, VisualizerStyle.entries, state.visualizerStyle, { it.label }, { state.setStyle(it) }) { lookFor = it }
                 SettingToggle(
@@ -260,21 +268,13 @@ fun AodScreen(state: AppState, actions: AppActions) {
             }
         }
 
-        // 6 ---------------------------------------------------------------- low battery
+        // 7 ---------------------------------------------------------------- low battery
         item {
-            ModuleCard(6, "Low battery", "A blinking warning when you're running low.", s.lowBatteryOn,
+            ModuleCard(7, "Low battery", "A blinking warning when you're running low.", s.lowBatteryOn,
                 { on -> state.updateUltimate { it.copy(lowBatteryOn = on) } }, { t -> state.demoFrame(AodModule.LOW_BATTERY, t) }, state.lookFor(AodModule.LOW_BATTERY), state, AodModule.LOW_BATTERY) {
                 LookChooser(state, AodModule.LOW_BATTERY, LowBatteryStyle.entries, s.lowBatteryStyle, { it.label }, { st -> state.updateUltimate { it.copy(lowBatteryStyle = st) } }) { lookFor = it }
                 Label("BELOW")
                 AppChips(listOf(10, 15, 20, 30), s.lowBatteryPercent, { "$it%" }) { p -> state.updateUltimate { it.copy(lowBatteryPercent = p) } }
-            }
-        }
-
-        // 7 ---------------------------------------------------------------- DND
-        item {
-            ModuleCard(7, "Do Not Disturb", "What the back shows while Do Not Disturb is on.", s.dndOn,
-                { on -> state.updateUltimate { it.copy(dndOn = on) } }, { t -> state.demoFrame(AodModule.DND, t) }, state.lookFor(AodModule.DND), state, AodModule.DND) {
-                LookChooser(state, AodModule.DND, DndStyle.entries, s.dndStyle, { it.label }, { st -> state.updateUltimate { it.copy(dndStyle = st) } }) { lookFor = it }
             }
         }
 

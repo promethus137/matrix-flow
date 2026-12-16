@@ -37,7 +37,7 @@ import kotlin.math.roundToInt
 
 /**
  * Matrix Flow (runs on the toy's own render thread, see GlyphToyService): every frame, take a snapshot of the phone, ask [UltimateEngine] which module wins
- * (call › notification › timer › charging › music › low battery › DND › normal), draw it with
+ * (call › notification › timer › DND › charging › music › low battery › normal), draw it with
  * [SceneRenderer] and apply brightness / night dimming.
  */
 class UltimateAodToy : GlyphToyService("UltimateAOD") {
